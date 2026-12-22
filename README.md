@@ -280,4 +280,4 @@ mosdepth --fast-mode --no-per-base --fasta /path/to/hg38/reference.fa /path/to/m
 ````
 
 ## Example files
-We provide two example files for testing. `test_reads_NA12878.bam` is a subsampled BAM file from the 1000 Genomes project and does not contain TREC reads. `test_reads_TREC.bam` contains four exemplar TREC reads.
+We provide a BAM file `test_reads_TREC.bam` with four exemplar TREC reads to test TREC detection. This has too low coverage for ImmuneLENS and TcellExTRECT and will fail for these flags. We suggest downloading a public BAM file for a test run (e.g. https://storage.googleapis.com/brain-genomics-public/research/sequencing/grch38/bam/novaseq/wgs_pcr_free/30x/HG001.novaseq.pcr-free.30x.dedup.grch38.bam). 
