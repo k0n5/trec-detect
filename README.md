@@ -5,24 +5,16 @@ reads mapping at the RSS side of compatible V, D, and J segments. It also
 estimates T cell fractions in the data using the ImmuneLENS package.
 
 ## Background
-When a T or B cell rearranges its antigen receptor genes, V(D)J recombination 
+When a T cell rearranges its antigen receptor genes, V(D)J recombination 
 joins two gene segments and cuts out the DNA between them. The excised DNA is 
-ligated into a small circle: a T cell receptor excision circle (TREC) at the 
-TCR loci, or a kappa-deleting recombination excision circle (KREC) at the 
-immunoglobulin kappa locus. These circles are not copied when the cell divides, 
-so they are diluted with every division. Their abundance in blood therefore 
-reflects how many recently produced, little-divided lymphocytes are present, 
-and is used as a marker of thymic output (TRECs) and bone marrow B cell output 
-(KRECs), for example in newborn screening for severe immunodeficiencies.
+ligated into a small circle: a T cell receptor excision circle (TREC). These circles are reliably replicated when the cell divides,  so they are diluted with every division. Their abundance in blood therefore reflects how many recently produced T cells are present and is used as a marker of thymic output (TRECs). 
 
-TRECs and KRECs are usually measured with a dedicated qPCR assay. Many large 
+TRECs are usually measured with a dedicated qPCR assay. Many large 
 cohorts have blood-derived whole-genome sequencing but no such assay. In WGS, 
 a read pair that spans the junction of an excision circle maps to the linear 
 reference with a characteristic signature: outward-facing mates or a 
 "jump-back" split read, with both ends next to the recombination signal 
-sequences (RSS) of two compatible gene segments. Counting these reads gives an 
-excision circle readout from existing WGS data, without additional lab work, 
-and for all TCR and immunoglobulin loci at once.
+sequences (RSS) of two compatible gene segments. Counting these reads gives an excision circle readout from existing WGS data, without additional lab work, and for all TCR and immunoglobulin loci at once.
 
 ## TREC calling
 **Load and pre-filter alignments**
