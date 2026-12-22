@@ -49,6 +49,8 @@ breakpoints land in windows from the same locus (TCRA/TCRD, TCRB, TCRG, IGH,
 IGL, or IGK), and the two segments form one of the canonical combinable pairs: 
 V–J, V–D, or D–J.
 
+**The pipeline also calls excision circles from the IGK (KREC), IGL and IGH gene loci. This has not been validated and should be regarded as experimental at the moment.**
+
 ![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
 
 ## Requirements
@@ -183,8 +185,6 @@ TRA and TRD share one locus and are separated by segment name: a pair is
 counted as TRA if it involves a TRAJ segment or deltaRec, and as TRD if it 
 connects a TRDV (or TRAV/DV) segment with a TRDD segment or a TRDD segment 
 with a TRDJ segment.
-
-**KREC, IgH circles and IgL circle detection should be seen as experimental at this point.**
 
 ### `<prefix>.circle_reads.tsv`
 One row per read pair that was counted in one of the TREC, KREC, IGH or IGL 
