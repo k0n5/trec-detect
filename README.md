@@ -24,8 +24,6 @@ sequences (RSS) of two compatible gene segments. Counting these reads gives an
 excision circle readout from existing WGS data, without additional lab work, 
 and for all TCR and immunoglobulin loci at once.
 
-![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
-
 ## TREC calling
 **Load and pre-filter alignments**
 Only primary, non-duplicate, mapped alignments are kept. Any read with more than
@@ -61,9 +59,10 @@ breakpoints land in windows from the same locus (TCRA/TCRD, TCRB, TCRG, IGH,
 IGL, or IGK), and the two segments form one of the canonical combinable pairs: 
 V–J, V–D, or D–J.
 
+![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
+
 ## Requirements
-I have not tested the minimal versions, but the pipeline works with the 
-versions in the docker image (k0n5/aou-kh-v2:1.5):
+The pipeline works with the versions in the docker image (k0n5/aou-kh-v2:1.5):
 
 | Tool / package | Version |
 |---|---|
@@ -84,24 +83,21 @@ versions in the docker image (k0n5/aou-kh-v2:1.5):
 
 A docker container with all tools required to run this can be found at: 
 https://hub.docker.com/r/k0n5/aou-kh-v2. It is built from the Dockerfile in 
-this repository. The Dockerfile only pins R (4.4.2) and GATK (4.2.6.0); 
-samtools comes from the base image's package manager and the R packages from 
-CRAN / Bioconductor 3.20 at build time, so a rebuild can give newer versions 
-than the ones listed above.
+this repository. 
 
 ## Input Files
-- run_analyses.R: wrapper running TREC detection and ImmuneLENS
-- BCR_TCR_regions.bed: hg38 coordinates for 
+- `run_analyses.R`: wrapper running TREC detection and ImmuneLENS
+- `BCR_TCR_regions.bed`: hg38 coordinates for 
   TCRA/TCRB/TCRG/TCRD/IGH/IGK/IGL, taking the regions that ImmuneLENS uses for
   coverage estimation (plus extending them a little)
-- VDJ_flanking_800bp_windows.tsv: regions flanking the 800bp RSS-
+- `VDJ_flanking_800bp_windows.tsv`: regions flanking the 800bp RSS-
   containing neighborhoods of V, D, and J segments
 
 ## Step 1: Extracting the reads in the TCR/BCR regions
 Running GATK (version 4.2.6) PrintReads to extract reads overlapping the regions 
 specified in BCR_TCR_regions.bed. Running samtools index
-after that because ImmuneLENS downstream will need it. On All of Us, this runs
-single-threaded with 4GB RAM per sample. 
+after that because ImmuneLENS downstream will need it. 
+For 30x WGS, we usually run this single-threaded with 4GB of RAM.
 
 ```
 /path/to/gatk-4.2.6.0/gatk \
@@ -121,10 +117,9 @@ samtools index /path/to/extracted/bam_file.bam
 ```
 
 ## Step 2: Detecting TREC reads + running ImmuneLENS
-run_analyses.R is a wrapper that reads the extracted bam file, runs TREC
+`run_analyses.R` is a wrapper that reads the extracted bam file, runs TREC
 detection and ImmuneLENS (plus some other analyses based on its flags, see
-below). On All of Us data, I run this single-threaded with 8GB of RAM. This will
-fail with OOM on a few samples, I retry with 16GB, 24GB, ... accordingly.  
+below). For 30x WGS, single-threaded with 8GB of RAM works in almost all cases. 
 
 ```
 Rscript run_analyses.R \
