@@ -5,7 +5,7 @@ reads mapping at the RSS side of compatible V, D, and J segments. It also
 estimates T cell fractions in the data using the ImmuneLENS package.
 
 ## Background
-When a T cell rearranges its antigen receptor genes, V(D)J recombination 
+When a T cell rearranges its T cell receptor genes, V(D)J recombination 
 joins two gene segments and cuts out the DNA between them. The excised DNA is 
 ligated into a small circle: a T cell receptor excision circle (TREC). These circles are reliably replicated when the cell divides,  so they are diluted with every division. Their abundance in blood therefore reflects how many recently produced T cells are present and is used as a marker of thymic output (TRECs). 
 
