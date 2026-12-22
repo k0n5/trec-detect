@@ -132,6 +132,12 @@ Rscript run_analyses.R \
   --make_circle_funnel FALSE \
   --run_find_dup_del FALSE
 ```
+## Extra Step: Calculate sequencing coverage
+If whole-genome sequencing coverage is not known already, we recommend to compute it in order to normalize for coverage differences. We use:
+
+````
+mosdepth --fast-mode --no-per-base --fasta /path/to/hg38/reference.fa /path/to/mosdepth/output/prefix /path/to/wgs/file.bam
+````
 
 ### Arguments
 The five positional arguments are always required and must come in this order:
