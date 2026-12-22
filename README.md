@@ -49,7 +49,7 @@ breakpoints land in windows from the same locus (TCRA/TCRD, TCRB, TCRG, IGH,
 IGL, or IGK), and the two segments form one of the canonical combinable pairs: 
 V–J, V–D, or D–J.
 
-**The pipeline also calls excision circles from the IGK (KREC), IGL and IGH gene loci. This has not been validated and should be regarded as experimental at the moment.**
+:warning: **The pipeline also calls excision circles from the IGK (KREC), IGL and IGH gene loci. This has not been validated and should be regarded as experimental at the moment.**
 
 ![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
 
