@@ -132,12 +132,6 @@ Rscript run_analyses.R \
   --make_circle_funnel FALSE \
   --run_find_dup_del FALSE
 ```
-## Extra Step: Calculate sequencing coverage
-If whole-genome sequencing coverage is not known already, we recommend to compute it in order to normalize for coverage differences. We use:
-
-````
-mosdepth --fast-mode --no-per-base --fasta /path/to/hg38/reference.fa /path/to/mosdepth/output/prefix /path/to/wgs/file.bam
-````
 
 ### Arguments
 The five positional arguments are always required and must come in this order:
@@ -276,3 +270,9 @@ For each receptor (*TCRA*, *TCRB*, *TCRG*, *IGH*), the three tables returned by
 `qcFit`). See the ImmuneLENS and TcellExTRECT documentation for details on the 
 columns.
 
+## Extra Step: Calculate sequencing coverage
+If whole-genome sequencing coverage is not known in advance, we recommend to compute it in order to normalize for coverage differences. To get a coverage estimate, we use:
+
+````
+mosdepth --fast-mode --no-per-base --fasta /path/to/hg38/reference.fa /path/to/mosdepth/output/prefix /path/to/wgs/file.bam
+````
