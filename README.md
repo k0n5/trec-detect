@@ -13,13 +13,11 @@ TRECs are usually measured with a dedicated qPCR assay. Many large
 cohorts have blood-derived whole-genome sequencing but no such assay. In WGS, 
 a read pair that spans the junction of an excision circle maps to the linear 
 reference with a characteristic signature: outward-facing mates or a 
-"jump-back" split read, with both ends next to the recombination signal 
-sequences (RSS) of two compatible gene segments. Counting these reads gives an excision circle readout from existing WGS data, without additional lab work, and for all TCR and immunoglobulin loci at once.
+"jump-back" split read, with both ends flanking two compatible gene segments. Counting these reads gives an excision circle readout from existing WGS data, without additional lab work, and for all TCR loci at once.
 
 ## TREC calling
 **Load and pre-filter alignments**
-Only primary, non-duplicate, mapped alignments are kept. Any read with more than
-one supplementary alignment on either mate is dropped, since this makes 
+Only primary, non-duplicate, mapped alignments are kept. Any read with more than one supplementary alignment on either mate is dropped, since this makes 
 split-read geometry ambiguous. All downstream coordinates and per-read 
 aligned-base counts come from CIGAR strings directly.
 
@@ -185,6 +183,8 @@ TRA and TRD share one locus and are separated by segment name: a pair is
 counted as TRA if it involves a TRAJ segment or deltaRec, and as TRD if it 
 connects a TRDV (or TRAV/DV) segment with a TRDD segment or a TRDD segment 
 with a TRDJ segment.
+
+**KREC, IgH circles and IgL circle detection should be seen as experimental at this point.**
 
 ### `<prefix>.circle_reads.tsv`
 One row per read pair that was counted in one of the TREC, KREC, IGH or IGL 
