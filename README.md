@@ -85,7 +85,7 @@ A docker container with all tools required to run this can be found at:
 https://hub.docker.com/r/k0n5/aou-kh-v2. It is built from the Dockerfile in 
 this repository. 
 
-## Input Files
+## Files
 - `run_analyses.R`: wrapper running TREC detection and ImmuneLENS
 - `BCR_TCR_regions.bed`: hg38 coordinates for 
   TCRA/TCRB/TCRG/TCRD/IGH/IGK/IGL, taking the regions that ImmuneLENS uses for
@@ -94,9 +94,13 @@ this repository.
   containing neighborhoods of V, D, and J segments
 
 ## Step 1: Extracting the reads in the TCR/BCR regions
-Running GATK (version 4.2.6) PrintReads to extract reads overlapping the regions 
-specified in BCR_TCR_regions.bed. Running samtools index
+This pipeline expects sequencing data from paired-end short-read whole-genome sequencing, mapped to hg38 using an aligner that reports split reads as 
+supplementary alignments, writes the NM tag, and uses a MAPQ scale on which 
+the default threshold of 40 is meaningful (e.g. BWA-MEM or DRAGEN). The pipeline expects Duplicates to be at least marked in the BAM. 
+
+We first run GATK (version 4.2.6) PrintReads to extract reads overlapping the regions specified in BCR_TCR_regions.bed. Running samtools index
 after that because ImmuneLENS downstream will need it. 
+
 For 30x WGS, we usually run this single-threaded with 4GB of RAM.
 
 ```
@@ -119,7 +123,7 @@ samtools index /path/to/extracted/bam_file.bam
 ## Step 2: Detecting TREC reads + running ImmuneLENS
 `run_analyses.R` is a wrapper that reads the extracted bam file, runs TREC
 detection and ImmuneLENS (plus some other analyses based on its flags, see
-below). For 30x WGS, single-threaded with 8GB of RAM works in almost all cases. 
+below). For 30x WGS, single-threaded with 8GB of RAM works in almost all cases, some rare cases throw an OOM error and resolve with increased RAM. 
 
 ```
 Rscript run_analyses.R \
@@ -171,8 +175,6 @@ The QC thresholds apply to `--run_find_trec_krec` and `--run_find_dup_del`:
 | `--min_distance` | 1000 | Minimum distance in bp between the two alignment start positions |
 
 ## Output files
-All tables are tab-separated with a header line. Positions are 1-based 
-leftmost alignment positions as in the BAM file.
 
 ### `<prefix>.circle_summary.tsv`
 The main result: one row per sample with the number of circle-supporting read 
@@ -205,7 +207,7 @@ classes (pairs classified as `other` are not listed).
 | `rearrangement` | The two connected segments as `segment1:segment2`, ordered V, D, J (e.g. `TRAV12-1:TRAJ23`). If the two alignments overlap several compatible windows, one combination is reported, preferring V-J over V-D over D-J |
 
 ### `<prefix>.discordant_reads.tsv` and `<prefix>.split_reads.tsv`
-All candidate circle-type read pairs in the BAM **before** the QC thresholds 
+All candidate circle-type read pairs in the BAM before the QC thresholds 
 and the RSS window requirement are applied, one row per pair. They contain 
 every value the QC filter uses, so that thresholds can be re-evaluated without 
 re-running the pipeline.
@@ -276,48 +278,5 @@ For each receptor (TCRA, TCRB, TCRG, IGH), the three tables returned by
 `qcFit`). See the ImmuneLENS and TcellExTRECT documentation for details on the 
 columns.
 
-### Empty results
-Files are always written, so that a missing file means the run failed:
-- If no circle-type read passes QC, `circle_summary.tsv` contains zeros and 
-  `circle_reads.tsv` is empty.
-- If there are no candidate reads, `discordant_reads.tsv` and 
-  `split_reads.tsv` are empty files without a header.
-- If a receptor has no coverage, the three ImmuneLENS files for this receptor 
-  are empty files.
-- If TcellExTRECT fails its internal QC, `ExTRECT.cell_fractions.tsv` is an 
-  empty file (when run together with ImmuneLENS) or a single row of `NA` (when 
-  run alone).
-
-## Assumptions and limitations
-- **Reference genome**: hg38. The coordinates in BCR_TCR_regions.bed and 
-  VDJ_flanking_800bp_windows.tsv are hg38, and ImmuneLENS is run in hg38 mode. 
-  Chromosome names may be with or without the `chr` prefix in the BAM.
-- **Sequencing data**: paired-end short-read whole-genome sequencing. 
-  Single-end reads are ignored, and long reads are not supported.
-- **Aligner**: the BAM must come from an aligner that reports split reads as 
-  supplementary alignments, writes the NM tag, and uses a MAPQ scale on which 
-  the default threshold of 40 is meaningful (e.g. BWA-MEM or DRAGEN, where the 
-  maximum is 60).
-- **Duplicates** must be marked in the BAM; reads flagged as duplicates are 
-  ignored.
-- **Read names** must be unique per read pair.
-- **Both mates must be in the BAM.** A discordant pair is only found if both 
-  mates were extracted in step 1, which is the case when both map within the 
-  same locus of BCR_TCR_regions.bed.
-- **Same-chromosome events only.** Both alignments of a circle-supporting pair 
-  must be on the same chromosome and connect segments of the same locus.
-- **Windows on alternate contigs.** VDJ_flanking_800bp_windows.tsv also 
-  contains windows on alt/fix contigs and orphon genes on other chromosomes. 
-  These are only used if reads from these regions are in the BAM, which is not 
-  the case with the BCR_TCR_regions.bed provided here.
-- **Window file format.** VDJ_flanking_800bp_windows.tsv has no header and 
-  seven columns: chromosome, start, end (1-based, inclusive), segment name, 
-  segment type (V, D or J), locus group, and side of the segment on which the 
-  window lies. Windows are 800 bp unless shortened to avoid overlapping the 
-  window of a neighbouring segment.
-- **Counts are raw read counts.** They are not normalized for sequencing depth 
-  or for the fraction of T and B cells in the sample. Use e.g. the region read 
-  counts and the ImmuneLENS cell fractions for normalization downstream.
-- **Memory.** All alignments of the extracted BAM are loaded into memory (see 
-  the memory requirements above).
+## 
 
