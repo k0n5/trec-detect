@@ -45,11 +45,11 @@ Those thresholds are configurable via --min_mapq, --max_nm,
 Each retained pair contributes two breakpoints, which are intersected with 
 800-bp windows flanking V, D, and J recombination signal sequences 
 (VDJ_flanking_800bp_windows.tsv). A pair is kept only if: both 
-breakpoints land in windows from the same locus (TCRA/TCRD, TCRB, TCRG, IGH, 
-IGL, or IGK), and the two segments form one of the canonical combinable pairs: 
+breakpoints land in windows from the same locus (*TCRA*/*TCRD*, *TCRB*, *TCRG*, *IGH*, 
+*IGL*, or *IGK*), and the two segments form one of the canonical combinable pairs: 
 V–J, V–D, or D–J.
 
-:warning: **The pipeline is only validated for TCRA. It also calls excision circles from the IGK (KREC), IGL and IGH gene loci. This has not been validated and should be regarded as experimental at the moment.**
+:warning: **The pipeline is only validated for *TCRA*. It also calls excision circles from the *IGK* (KREC), *IGL* and *IGH* gene loci. This has not been validated and should be regarded as experimental at the moment.**
 
 ![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
 
@@ -80,7 +80,7 @@ this repository.
 ## Files
 - `run_analyses.R`: wrapper running TREC detection and ImmuneLENS
 - `BCR_TCR_regions.bed`: hg38 coordinates for 
-  TCRA/TCRB/TCRG/TCRD/IGH/IGK/IGL, taking the regions that ImmuneLENS uses for
+  *TCRA*/*TCRB*/*TCRG*/*TCRD*/*IGH*/*IGK*/*IGL*, taking the regions that ImmuneLENS uses for
   coverage estimation (plus extending them a little)
 - `VDJ_flanking_800bp_windows.tsv`: regions flanking the 800bp RSS-
   containing neighborhoods of V, D, and J segments
@@ -149,20 +149,20 @@ Each analysis is switched on with its own flag. All of them take `TRUE` or
 
 | Flag | What it does | Output suffixes |
 |---|---|---|
-| `--run_find_trec_krec` | The TREC/KREC calling described above | `.circle_summary.tsv`, `.circle_reads.tsv`, `.discordant_reads.tsv`, `.split_reads.tsv` |
+| `--run_find_trec_krec` | The excision circle calling described above | `.circle_summary.tsv`, `.circle_reads.tsv`, `.discordant_reads.tsv`, `.split_reads.tsv` |
 | `--make_circle_funnel` | Per-locus table showing how many reads remain after each step of the calling (reads in locus, circle-type reads before QC, after QC, classified). Requires `--run_find_trec_krec TRUE` | `.locus_funnel.tsv` |
 | `--run_bam_read_counts` | Number of reads overlapping each region of the regions BED. Useful to normalize circle read counts for sequencing depth | `.region_read_counts.tsv` |
 | `--run_bam_mapping_stats` | Summary statistics of insert size, mapping quality, mismatches and unaligned fraction over all properly paired reads. Useful as a per-sample QC and to judge the QC thresholds | `.properpair_mapping_stats.tsv` |
 | `--run_find_dup_del` | Writes two BAM files for visual inspection (e.g. in IGV): all read pairs with a duplication/circle-type signature, and all read pairs with a deletion-type signature (correctly oriented mates far apart, or split reads that skip forward on the reference). The same QC thresholds apply, but the reads are not restricted to the RSS windows | `.find-dup-reads.bam`, `.find-del-reads.bam` (plus `.bai`) |
-| `--run_immunelens` | Runs ImmuneLENS for TCRA, TCRB, TCRG and IGH to estimate T and B cell fractions from the coverage drop at the rearranged loci | `.ImmuneLENS.<receptor>.cell_fractions.tsv`, `.ImmuneLENS.<receptor>.segment_fractions.tsv`, `.ImmuneLENS.<receptor>.model_output.tsv` |
-| `--run_extrect` | Runs TcellExTRECT to estimate the T cell fraction from TCRA coverage. Can be combined with `--run_immunelens` or run alone | `.ExTRECT.cell_fractions.tsv` |
+| `--run_immunelens` | Runs ImmuneLENS for *TCRA*, *TCRB*, *TCRG* and *IGH* to estimate T and B cell fractions from the coverage drop at the rearranged loci | `.ImmuneLENS.<receptor>.cell_fractions.tsv`, `.ImmuneLENS.<receptor>.segment_fractions.tsv`, `.ImmuneLENS.<receptor>.model_output.tsv` |
+| `--run_extrect` | Runs TcellExTRECT to estimate the T cell fraction from *TCRA* coverage. Can be combined with `--run_immunelens` or run alone | `.ExTRECT.cell_fractions.tsv` |
 
 The QC thresholds apply to `--run_find_trec_krec` and `--run_find_dup_del`:
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--min_mapq` | 40 | Minimum mapping quality of every alignment of the pair |
-| `--max_nm` | 15 | Maximum summed NM tag (edit distance) over all alignments of the pair |
+| `--max_nm` | 15 | Maximum summed NM tag over all alignments of the pair |
 | `--max_unaligned_frac` | 0.20 | Maximum fraction of unaligned (clipped) bases, averaged over both mates |
 | `--min_distance` | 1000 | Minimum distance in bp between the two alignment start positions |
 
@@ -175,19 +175,19 @@ pairs per class. Each read pair is counted once.
 | Column | Description |
 |---|---|
 | `sample` | File name of the input BAM (not the sample name argument) |
-| `trec_a`, `trec_b`, `trec_d`, `trec_g` | Read pairs supporting an excision circle at TRA, TRB, TRD and TRG |
-| `krec` | Read pairs supporting an excision circle at IGK |
-| `igh_circle`, `igl_circle` | Read pairs supporting an excision circle at IGH and IGL |
+| `trec_a`, `trec_b`, `trec_d`, `trec_g` | Read pairs supporting an excision circle at *TRA*, *TRB*, *TRD* and *TRG* |
+| `krec` | Read pairs supporting an excision circle at *IGK* |
+| `igh_circle`, `igl_circle` | Read pairs supporting an excision circle at *IGH* and *IGL* |
 | `other` | Circle-type read pairs that passed QC but do not connect two compatible RSS windows |
 | `total` | All circle-type read pairs that passed QC (sum of the columns above) |
 
-TRA and TRD share one locus and are separated by segment name: a pair is 
-counted as TRA if it involves a TRAJ segment or deltaRec, and as TRD if it 
-connects a TRDV (or TRAV/DV) segment with a TRDD segment or a TRDD segment 
-with a TRDJ segment.
+*TRA* and *TRD* share one locus and are separated by segment name: a pair is 
+counted as *TRA* if it involves a *TRAJ* segment or deltaRec, and as *TRD* if it 
+connects a *TRDV* (or *TRAV/DV*) segment with a *TRDD* segment or a *TRDD* segment 
+with a *TRDJ* segment.
 
 ### `<prefix>.circle_reads.tsv`
-One row per read pair that was counted in one of the TREC, KREC, IGH or IGL 
+One row per read pair that was counted in one of the TREC, KREC, *IGH* or *IGL* 
 classes (pairs classified as `other` are not listed).
 
 | Column | Description |
@@ -226,12 +226,12 @@ mates. In `split_reads.tsv`, `.p` is the primary alignment of the split read,
 | `has_mate` | Whether the mate's primary alignment is present in the BAM (split table only) |
 
 ### `<prefix>.locus_funnel.tsv`
-One row per locus (TRA, TRD, TRB, TRG, IGK, IGH, IGL).
+One row per locus (*TRA*, *TRD*, *TRB*, *TRG*, *IGK*, *IGH*, *IGL*).
 
 | Column | Description |
 |---|---|
 | `locus` | Locus |
-| `funnel_locus` | Locus used for the first three counts. TRA and TRD share the funnel locus `TRA_TRD`, so their first three counts are identical |
+| `funnel_locus` | Locus used for the first three counts. *TRA* and *TRD* share the funnel locus `TRA_TRD`, so their first three counts are identical |
 | `n_reads_in_locus` | Read names with a primary alignment overlapping the locus |
 | `n_circle_pre_qc` | Circle-type read pairs with an alignment start in the locus, before QC |
 | `n_circle_post_qc` | The same after the QC thresholds |
@@ -259,7 +259,7 @@ duplication/circle-type or a deletion-type signature and pass the QC
 thresholds.
 
 ### ImmuneLENS and TcellExTRECT output
-For each receptor (TCRA, TCRB, TCRG, IGH), the three tables returned by 
+For each receptor (*TCRA*, *TCRB*, *TCRG*, *IGH*), the three tables returned by 
 `runImmuneLENS` are written unchanged:
 - `<prefix>.ImmuneLENS.<receptor>.cell_fractions.tsv`: estimated cell fraction
 - `<prefix>.ImmuneLENS.<receptor>.segment_fractions.tsv`: per-segment usage
@@ -269,6 +269,4 @@ For each receptor (TCRA, TCRB, TCRG, IGH), the three tables returned by
 `runTcellExTRECT` (`sample`, `TCRA.tcell.fraction` with lower and upper bound, 
 `qcFit`). See the ImmuneLENS and TcellExTRECT documentation for details on the 
 columns.
-
-## 
 
