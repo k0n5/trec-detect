@@ -15,6 +15,8 @@ a read pair that spans the junction of an excision circle maps to the linear
 reference with a characteristic signature: outward-facing mates or a 
 "jump-back" split read, with both ends flanking two compatible gene segments. Counting these reads gives an excision circle readout from existing WGS data, without additional lab work, and for all TCR loci at once.
 
+![T-cell receptor excision circles in sequencing libraries](fig-01.png)
+
 ## TREC calling
 **Load and pre-filter alignments**
 Only primary, non-duplicate, mapped alignments are kept. Any read with more than one supplementary alignment on either mate is dropped, since this makes 
@@ -51,7 +53,7 @@ V–J, V–D, or D–J.
 
 :warning: **The pipeline is only validated for *TCRA*. It also calls excision circles from the *IGK* (KREC), *IGL* and *IGH* gene loci. This has not been validated and should be regarded as experimental at the moment.**
 
-![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
+![Overview of the TREC calling approach, shown for the TCRA locus](fig-02.png)
 
 ## Requirements
 The pipeline works with the versions in the docker image (k0n5/aou-kh-v2:1.5):
