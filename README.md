@@ -278,3 +278,6 @@ If whole-genome sequencing coverage is not known in advance, we recommend to com
 ````
 mosdepth --fast-mode --no-per-base --fasta /path/to/hg38/reference.fa /path/to/mosdepth/output/prefix /path/to/wgs/file.bam
 ````
+
+## Example files
+We provide two example files for testing. `test_reads_NA12878.bam` is a subsampled BAM file from the 1000 Genomes project and does not contain TREC reads. `test_reads_TREC.bam` contains four exemplar TREC reads.
