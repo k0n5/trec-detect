@@ -27,13 +27,13 @@ and for all TCR and immunoglobulin loci at once.
 ![Overview of the TREC calling approach, shown for the TCRA locus](fig-01.png)
 
 ## TREC calling
-*Load and pre-filter alignments*
+**Load and pre-filter alignments**
 Only primary, non-duplicate, mapped alignments are kept. Any read with more than
 one supplementary alignment on either mate is dropped, since this makes 
 split-read geometry ambiguous. All downstream coordinates and per-read 
 aligned-base counts come from CIGAR strings directly.
 
-*Find circle-supporting read*
+**Find circle-supporting read**
 Two kinds of evidence are collected:
 - Discordant pairs: same-chromosome primary alignments whose strands point 
   outward relative to the reference (the orientation expected when the 
@@ -44,7 +44,7 @@ Two kinds of evidence are collected:
   The mate must then sit on the opposite strand, inside the inferred circle 
   interval.
 
-*Quality filter*
+**Quality filter**
 Each candidate pair must satisfy:
 - MAPQ ≥ 40 on both reads
 - ≤ 15 mismatches total across the pair
@@ -53,7 +53,7 @@ Each candidate pair must satisfy:
 Those thresholds are configurable via --min_mapq, --max_nm, 
 --max_unaligned_frac, --min_distance.
 
-*Require a plausible V(D)J rearrangement*
+**Require a plausible V(D)J rearrangement**
 Each retained pair contributes two breakpoints, which are intersected with 
 800-bp windows flanking V, D, and J recombination signal sequences 
 (VDJ_flanking_800bp_windows.tsv). A pair is kept only if: both 
@@ -62,25 +62,25 @@ IGL, or IGK), and the two segments form one of the canonical combinable pairs:
 V–J, V–D, or D–J.
 
 ## Requirements
-I have not tested the minimal versions, but the pipeline works with the two
-sets of versions below: my local system and the docker image.
+I have not tested the minimal versions, but the pipeline works with the 
+versions in the docker image (k0n5/aou-kh-v2:1.5):
 
-| Tool / package | Local system | Docker image (k0n5/aou-kh-v2:1.5) |
-|---|---|---|
-| GATK (step 1) | 4.2.6 | 4.2.6.0 |
-| samtools (step 1) | 1.23 | 1.19.2 |
-| R | 4.5.2 | 4.4.2 |
-| Bioconductor | 3.22 | 3.20 |
-| ImmuneLENS (https://github.com/McGranahanLab/ImmuneLENS) | 1.0.3 | 1.0.3 |
-| TcellExTRECT (https://github.com/McGranahanLab/TcellExTRECT) | 1.0.3 | 1.0.3 |
-| GenomicAlignments | 1.46.0 | 1.42.0 |
-| Rsamtools | 2.26.0 | 2.22.0 |
-| GenomicRanges | 1.62.1 | 1.58.0 |
-| IRanges | 2.44.0 | 2.40.1 |
-| rtracklayer | 1.70.1 | 1.66.0 |
-| data.table | 1.18.2.1 | 1.18.4 |
-| dplyr | 1.2.0 | 1.2.1 |
-| tidyr | 1.3.2 | 1.3.2 |
+| Tool / package | Version |
+|---|---|
+| GATK (step 1) | 4.2.6.0 |
+| samtools (step 1) | 1.19.2 |
+| R | 4.4.2 |
+| Bioconductor | 3.20 |
+| ImmuneLENS (https://github.com/McGranahanLab/ImmuneLENS) | 1.0.3 |
+| TcellExTRECT (https://github.com/McGranahanLab/TcellExTRECT) | 1.0.3 |
+| GenomicAlignments | 1.42.0 |
+| Rsamtools | 2.22.0 |
+| GenomicRanges | 1.58.0 |
+| IRanges | 2.40.1 |
+| rtracklayer | 1.66.0 |
+| data.table | 1.18.4 |
+| dplyr | 1.2.1 |
+| tidyr | 1.3.2 |
 
 A docker container with all tools required to run this can be found at: 
 https://hub.docker.com/r/k0n5/aou-kh-v2. It is built from the Dockerfile in 
